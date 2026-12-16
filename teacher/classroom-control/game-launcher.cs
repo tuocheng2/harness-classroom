@@ -1,3 +1,6 @@
+// Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+// SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+// SPDX-License-Identifier: Apache-2.0
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -5,6 +8,11 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
+using System.Reflection;
+
+[assembly: AssemblyCompany("科学城春蕾学校")]
+[assembly: AssemblyProduct("Harness Classroom Student Game")]
+[assembly: AssemblyCopyright("Copyright 2026 科学城春蕾学校 · 信息科技李老师")]
 
 internal sealed class ClassroomGame : Form
 {

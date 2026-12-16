@@ -13,5 +13,15 @@
   "scripts": {
     "test": "node --test ../teacher/classroom-control/student-gateway.test.mjs ../teacher/classroom-control/test.mjs",
     "check": "node --check launch.mjs && node --check plugin.mjs && node --check ../teacher/classroom-control/index.js"
-  }
+  },
+  "author": "科学城春蕾学校 · 信息科技李老师",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tuocheng2/harness-classroom.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tuocheng2/harness-classroom/issues"
+  },
+  "homepage": "https://github.com/tuocheng2/harness-classroom#readme"
 }

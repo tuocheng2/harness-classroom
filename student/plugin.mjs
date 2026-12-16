@@ -1,3 +1,8 @@
+/*
+ * Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+ * SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+ * SPDX-License-Identifier: Apache-2.0
+ */
 import { createHash } from 'node:crypto';
 import Schema from '@deepseek-ai/schemastery';
 
@@ -55,10 +60,11 @@ function pageScript(config) {
     '#dsh-classroom-control button.primary{background:#557054;border-color:#557054;color:#fff}#dsh-classroom-control button:disabled{opacity:.5;cursor:default}' +
     '#dsh-classroom-control .dsh-hidden{display:none!important}#dsh-classroom-control .dsh-status{color:#557054;font-size:12px}' +
     '#dsh-classroom-control progress{width:150px;height:5px;vertical-align:middle}' +
+    '#dsh-classroom-control .dsh-author{display:block;margin-top:7px;color:#879087;font-size:10px}' +
     '</style>' +
     '<details><summary style="cursor:pointer">加入课堂</summary><p id="dsh-classroom-message">请输入老师发放的课堂码和姓名。</p>' +
     '<div id="dsh-classroom-login"><div class="dsh-row"><input id="dsh-classroom-code" placeholder="课堂码" maxlength="16" autocomplete="off"><input id="dsh-classroom-name" placeholder="姓名" maxlength="24" autocomplete="name"></div><div class="dsh-row"><button class="primary" id="dsh-classroom-login-button">登录课堂</button></div></div>' +
-    '<div id="dsh-classroom-active" class="dsh-hidden"><div class="dsh-status" id="dsh-classroom-identity"></div><div class="dsh-row"><input id="dsh-classroom-file" type="file"><button class="primary" id="dsh-classroom-upload">上交作品</button></div><div class="dsh-row"><button id="dsh-classroom-logout">退出课堂</button></div></div></details>';
+    '<div id="dsh-classroom-active" class="dsh-hidden"><div class="dsh-status" id="dsh-classroom-identity"></div><div class="dsh-row"><input id="dsh-classroom-file" type="file"><button class="primary" id="dsh-classroom-upload">上交作品</button></div><div class="dsh-row"><button id="dsh-classroom-logout">退出课堂</button></div></div></details><small class="dsh-author">作者：科学城春蕾学校 · 信息科技李老师</small>';
   document.body.append(panel);
   const $ = id => panel.querySelector(id);
   const toBase64 = bytes => { let binary = ''; for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000)); return btoa(binary); };
@@ -165,6 +171,7 @@ export function apply(ctx, config) {
 
   ctx.effect(() => ctx.webServer.register({ kind: 'prefix', path: '/classroom/control', auth: 'required', handler: route }));
   ctx.on('webserver/index-inject', table => {
+    table.push({kind:'html',placement:'head',html:'<meta name="author" content="科学城春蕾学校 · 信息科技李老师"><meta name="dcterms.rightsHolder" content="科学城春蕾学校 · 信息科技李老师">'});
     table.push({ kind: 'style', text: '#dsh-classroom-control{font-family:system-ui,"Microsoft YaHei",sans-serif}' });
     table.push({ kind: 'script', placement: 'body', text: pageScript(config) });
   });

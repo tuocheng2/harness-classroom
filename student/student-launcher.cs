@@ -1,3 +1,6 @@
+// Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+// SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+// SPDX-License-Identifier: Apache-2.0
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -5,6 +8,12 @@ using System.IO;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
+using System.Reflection;
+
+[assembly: AssemblyTitle("Harness Classroom Student Launcher")]
+[assembly: AssemblyCompany("科学城春蕾学校")]
+[assembly: AssemblyProduct("Harness Classroom")]
+[assembly: AssemblyCopyright("Copyright 2026 科学城春蕾学校 · 信息科技李老师")]
 
 internal sealed class StudentLauncher : Form
 {
@@ -31,7 +40,8 @@ internal sealed class StudentLauncher : Form
         open.Click += delegate { OpenBrowser("http://127.0.0.1:13222/"); };
         var exit = new Button { Text = "退出", AutoSize = true, Location = new Point(320, 105) };
         exit.Click += delegate { Close(); };
-        Controls.AddRange(new Control[] { title, _status, open, exit });
+        var author = new Label { Text = "作者：科学城春蕾学校 · 信息科技李老师", AutoSize = true, ForeColor = Color.Gray, Font = new Font(Font.FontFamily, 8.5F), Location = new Point(26, 145) };
+        Controls.AddRange(new Control[] { title, _status, open, exit, author });
         Load += delegate { StartHarness(); };
         FormClosing += OnClosing;
     }

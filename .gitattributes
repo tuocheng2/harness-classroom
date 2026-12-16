@@ -1,3 +1,6 @@
+# Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+# SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+# SPDX-License-Identifier: Apache-2.0
 * text=auto
 *.cmd text eol=crlf
 *.ps1 text eol=crlf

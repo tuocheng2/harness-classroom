@@ -1,5 +1,7 @@
 # Harness Classroom
 
+作者：科学城春蕾学校 · 信息科技李老师 · 许可证：Apache-2.0
+
 Harness Classroom adds teacher-managed classroom access to the native DeepSeek Harness web interface. Students use the regular Harness chat, workspace, tools, and project files. A small classroom panel handles name sign-in, teacher approval, usage display, and file submission.
 
 The teacher client runs the classroom service, creates the student distribution ZIP, and provides a simple control page. Students extract the ZIP and open `启动.exe`.
@@ -16,8 +18,7 @@ The teacher client runs the classroom service, creates the student distribution 
 Run PowerShell from this directory:
 
 ```powershell
-.
-scripts\setup.ps1
+.\scripts\setup.ps1
 ```
 
 The setup downloads the pinned Node.js runtime, installs the pinned Harness dependencies, and compiles `教师端.exe` and `student\启动.exe`. It requires internet access, npm, and the .NET Framework C# compiler available on standard Windows installations.
@@ -63,6 +64,8 @@ Conversation rounds are counted once for the same Harness user prompt, even when
 - `student\plugin.mjs` adds classroom sign-in and direct-mode usage reporting to the Harness page.
 - `scripts\setup.ps1` installs dependencies and builds the launchers.
 
-## License
+## Author and license
 
-The classroom-specific source is provided under the MIT License. DeepSeek Harness and its bundled dependencies retain their respective licenses.
+**Author:** 科学城春蕾学校 · 信息科技李老师.
+
+Harness Classroom is licensed under Apache-2.0. The license allows use, redistribution, and modified derivatives. Retain the original copyright and license notices, and identify modified files as required by the license. Derivatives may add their own attribution without claiming the original authorship. `CITATION.cff` provides the project's recommended citation metadata.

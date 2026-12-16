@@ -1,9 +1,17 @@
+# Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+# SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+# SPDX-License-Identifier: Apache-2.0
 param(
     [string]$NodeVersion = '24.24.0'
 )
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$verifyAttribution = Join-Path $PSScriptRoot 'verify-attribution.ps1'
+$nodeVersionFile = Join-Path $projectRoot '.node-version'
+if (Test-Path -LiteralPath $nodeVersionFile) {
+    $NodeVersion = (Get-Content -LiteralPath $nodeVersionFile -Raw).Trim()
+}
 $studentRoot = Join-Path $projectRoot 'student'
 $temp = Join-Path $env:TEMP "harness-classroom-build-node-$NodeVersion"
 $archive = Join-Path $temp "node-v$NodeVersion-win-x64.zip"
@@ -47,5 +55,6 @@ try {
 }
 
 & (Join-Path $PSScriptRoot 'build-launchers.ps1') -ProjectRoot $projectRoot
+& $verifyAttribution -ProjectRoot $projectRoot
 
 Write-Output "Harness Classroom is ready at $projectRoot"

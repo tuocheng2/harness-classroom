@@ -1,3 +1,6 @@
+# Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+# SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+# SPDX-License-Identifier: Apache-2.0
 name: Windows build and tests
 
 on:
@@ -14,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.24.0
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: student/package-lock.json
       - name: Install pinned Harness dependencies
@@ -29,3 +32,6 @@ jobs:
       - name: Compile Windows launchers
         shell: pwsh
         run: ./scripts/build-launchers.ps1
+      - name: Verify author attribution and license
+        shell: pwsh
+        run: ./scripts/verify-attribution.ps1

@@ -1,5 +1,8 @@
 # Harness Classroom Control
 
+作者：科学城春蕾学校 · 信息科技李老师 · 许可证：Apache-2.0
+
+
 课堂版只给 DeepSeek Harness 增加课堂控制能力。
 
 - 学生端使用 Harness 原生 Web UI。

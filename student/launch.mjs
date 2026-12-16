@@ -1,3 +1,8 @@
+/*
+ * Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+ * SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+ * SPDX-License-Identifier: Apache-2.0
+ */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -32,8 +37,13 @@ const endpoint = direct ? 'https://api.deepseek.com/anthropic' : teacherUrl + '/
 mkdirSync(profile, { recursive: true });
 mkdirSync(workspace, { recursive: true });
 writeFileSync(join(profile, 'package.json'), JSON.stringify({
-  name: 'dsh-classroom-student-profile',
+  name: 'harness-classroom-student-profile',
   private: true,
+  author: '科学城春蕾学校 · 信息科技李老师',
+  license: 'Apache-2.0',
+  repository: 'https://github.com/tuocheng2/harness-classroom',
+  author: '科学城春蕾学校 · 信息科技李老师',
+  license: 'Apache-2.0',
   dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] } },
 }, null, 2) + '\n');
 writeFileSync(join(profile, 'cordis.yml'), '[]\n');

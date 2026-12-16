@@ -1,3 +1,8 @@
+/*
+ * Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+ * SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+ * SPDX-License-Identifier: Apache-2.0
+ */
 import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync } from 'node:fs';

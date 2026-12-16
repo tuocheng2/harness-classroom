@@ -1,3 +1,6 @@
+// Copyright 2026 科学城春蕾学校 · 信息科技李老师.
+// SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
+// SPDX-License-Identifier: Apache-2.0
 ﻿using System;
 using System.Diagnostics;
 using System.Collections.Generic;
@@ -11,6 +14,12 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+using System.Reflection;
+
+[assembly: AssemblyTitle("Harness Classroom Teacher")]
+[assembly: AssemblyCompany("科学城春蕾学校")]
+[assembly: AssemblyProduct("Harness Classroom")]
+[assembly: AssemblyCopyright("Copyright 2026 科学城春蕾学校 · 信息科技李老师")]
 
 internal sealed class TeacherClient : Form
 {
@@ -54,8 +63,9 @@ internal sealed class TeacherClient : Form
         openFolder.Click += delegate { OpenPackageFolder(); };
         var exit = new Button { Text = "退出", AutoSize = true, Location = new Point(445, 220) };
         exit.Click += delegate { Close(); };
+        var author = new Label { Text = "作者：科学城春蕾学校 · 信息科技李老师", AutoSize = true, ForeColor = Color.Gray, Font = new Font(Font.FontFamily, 8.5F), Location = new Point(28, 270) };
 
-        Controls.AddRange(new Control[] { title, hint, _status, _address, _package, openConsole, regenerate, openFolder, exit });
+        Controls.AddRange(new Control[] { title, hint, _status, _address, _package, openConsole, regenerate, openFolder, exit, author });
         Load += delegate { StartServer(); GeneratePackageAsync(); StartAutoOpenTimer(); };
         FormClosing += OnFormClosing;
     }
@@ -173,8 +183,14 @@ internal sealed class TeacherClient : Form
                     { "model", classroom.model },
                     { "teacherUrl", classroom.teacherUrl },
                     { "apiKey", classroom.apiKey },
+                    { "author", "科学城春蕾学校 · 信息科技李老师" },
                 };
                 WriteText(zip, "classroom.json", new JavaScriptSerializer().Serialize(studentConfig));
+                foreach (var notice in new[] { "NOTICE", "LICENSE", "AUTHORS.md" })
+                {
+                    var noticePath = Path.Combine(_root, notice);
+                    if (File.Exists(noticePath)) zip.CreateEntryFromFile(noticePath, notice, CompressionLevel.Fastest);
+                }
                 WriteText(zip, "使用说明.txt", classroom.direct
                     ? "完整解压后双击 启动.exe，进入 Harness 后输入姓名和课堂码。此学生包包含教师共享的 DeepSeek API Key。持有该包的人可以提取 Key，请只发给本班学生，并在 DeepSeek 控制台监控或轮换 Key。"
                     : "完整解压后双击 启动.exe。浏览器打开后，输入课堂码和姓名。模型请求由教师机转发。");

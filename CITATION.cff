@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use or present Harness Classroom, please cite the author and school."
+type: software
+title: "Harness Classroom"
+abstract: >-
+  Teacher-managed classroom integration for the native DeepSeek Harness web
+  interface, including student identity, classroom quotas, usage reporting,
+  and teacher-reviewed student submissions.
+authors:
+  - name: "科学城春蕾学校 · 信息科技李老师"
+    affiliation: "科学城春蕾学校"
+    role:
+      - "Software architect"
+      - "Developer"
+repository-code: "https://github.com/tuocheng2/harness-classroom"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-16"
+keywords:
+  - "DeepSeek Harness"
+  - "classroom"
+  - "education"
