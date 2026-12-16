@@ -171,8 +171,21 @@ test('student Harness gateway forwards model traffic and accepts teacher-reviewe
     assert.equal(await file.text(), 'game');
   } finally {
     child.kill();
-    await new Promise(resolve => child.exitCode !== null ? resolve() : (child.once('exit', resolve), setTimeout(resolve, 2000)));
+    await new Promise(resolve => {
+      if (child.exitCode !== null || child.signalCode !== null) return resolve();
+      child.once('exit', resolve);
+      const timeout = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 5000);
+      timeout.unref();
+    });
     await closeServer(model);
-    await rm(folder, { recursive: true, force: true });
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      try {
+        await rm(folder, { recursive: true, force: true });
+        break;
+      } catch (error) {
+        if (error.code !== 'EBUSY' || attempt === 7) throw error;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
   }
 });

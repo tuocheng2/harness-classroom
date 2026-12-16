@@ -29,6 +29,20 @@ test('teacher controller uses separate admin and student ports', async () => {
     assert.equal(response.status, 401);
   } finally {
     child.kill();
-    await rm(folder, { recursive: true, force: true });
+    await new Promise(resolve => {
+      if (child.exitCode !== null || child.signalCode !== null) return resolve();
+      child.once('exit', resolve);
+      const timeout = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 5000);
+      timeout.unref();
+    });
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      try {
+        await rm(folder, { recursive: true, force: true });
+        break;
+      } catch (error) {
+        if (error.code !== 'EBUSY' || attempt === 7) throw error;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
   }
 });
