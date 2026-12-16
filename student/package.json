@@ -1,0 +1,17 @@
+{
+  "name": "harness-classroom-student",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-web-app": "0.3.0-rc.2"
+  },
+  "scripts": {
+    "test": "node --test ../teacher/classroom-control/student-gateway.test.mjs ../teacher/classroom-control/test.mjs",
+    "check": "node --check launch.mjs && node --check plugin.mjs && node --check ../teacher/classroom-control/index.js"
+  }
+}

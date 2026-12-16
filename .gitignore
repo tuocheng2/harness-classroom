@@ -1,0 +1,14 @@
+changes/
+**/node_modules/
+**/node.exe
+**/runtime/node.exe
+**/data/
+**/.env
+**/home/
+**/classroom.json
+*.zip
+*.part
+*.log
+*.exe
+qa/
+student/Projects/

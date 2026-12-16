@@ -1,0 +1,31 @@
+name: Windows build and tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+          cache: npm
+          cache-dependency-path: student/package-lock.json
+      - name: Install pinned Harness dependencies
+        run: npm ci --prefix student --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+      - name: Check JavaScript and run integration tests
+        working-directory: student
+        run: |
+          node --check launch.mjs
+          node --check plugin.mjs
+          node --check ../teacher/classroom-control/index.js
+          node --test ../teacher/classroom-control/student-gateway.test.mjs ../teacher/classroom-control/test.mjs
+      - name: Compile Windows launchers
+        shell: pwsh
+        run: ./scripts/build-launchers.ps1
