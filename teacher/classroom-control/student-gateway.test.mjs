@@ -114,10 +114,15 @@ test('student Harness gateway forwards model traffic and accepts teacher-reviewe
 
     await admin('reset', {});
     const direct = await admin('config', {
-      direct:true, model:'deepseek-flash', base:'https://api.deepseek.com/anthropic',
-      clear:true, cap:1, tokenEnabled:true, tokenCap:24,
+      direct:true, model:'classroom-lesson-model', base:'https://api.example.org/v1',
+      key:'mock-direct-key', cap:1, tokenEnabled:true, tokenCap:24,
     });
     assert.equal(direct.data.direct, 1);
+    const connectionResponse = await fetch(`http://127.0.0.1:${studentPort}/connection`);
+    assert.deepEqual(await connectionResponse.json(), { direct:true, base:'https://api.example.org/v1', model:'classroom-lesson-model' });
+    const studentConfiguration = await admin('student-config', null, 'GET');
+    assert.equal(studentConfiguration.data.base, 'https://api.example.org/v1', JSON.stringify(studentConfiguration));
+    assert.equal(studentConfiguration.data.model, 'classroom-lesson-model', JSON.stringify(studentConfiguration));
     const teacherUrl='http://127.0.0.1:'+studentPort;
     const {apply}=await import('../../student/plugin.mjs');
     const {Readable}=await import('node:stream');
@@ -139,7 +144,7 @@ test('student Harness gateway forwards model traffic and accepts teacher-reviewe
     let identity;
     await route(request,{writeHead(){},end(body){identity=JSON.parse(body)}});
     const simulate=async (id='turn1')=>{
-      const options={sessionId:'direct-test',provider:'deepseek-official',model:'deepseek-flash',
+      const options={sessionId:'direct-test',provider:'deepseek-official',model:'classroom-lesson-model',
         messages:[{role:'user',source:{kind:'user'},id,content:'模拟消息'}]};
       for await(const chunk of events['llm/stream'](options,async function*(){
         yield {type:'usage',usage:{inputTokens:8,outputTokens:4,totalTokens:12}};

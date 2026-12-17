@@ -18,7 +18,7 @@
 <main>
 <section id="overview-view"><header><div><span class="eyebrow">CLASSROOM CONTROL</span><h2>课堂与模型</h2></div><button id="refresh" class="button">刷新状态</button></header>
 <div class="grid"><section class="card"><h3>学生端</h3><div id="student-links"></div><p class="muted">教师端客户端会自动生成学生端压缩包。学生只需解压后双击“启动.exe”。</p></section><section class="card"><h3>本节课课堂码</h3><div id="class-code" class="code">--------</div><p class="muted">姓名登录后需教师批准。重名学生请加学号。</p><div class="row"><button id="new-class" class="button warn">开始新课堂</button><button id="pause-toggle" class="button">暂停请求</button></div></section></div>
-<section class="card"><h3>DeepSeek Harness</h3><div class="row"><label class="field">连接方式<select id="connection"><option value="gateway">教师机转发</option><option value="direct">学生机直连 DeepSeek 官方</option></select></label><label class="field">转发用 Messages 根地址<input id="api-base" value="https://api.deepseek.com/anthropic"></label><label class="field">模型<select id="model"><option value="deepseek-flash">DeepSeek Flash</option><option value="deepseek-v4-pro">DeepSeek V4 Pro</option></select></label></div><div class="row"><label class="field">API Key<input id="api-key" type="password" autocomplete="new-password" placeholder="留空则保留已配置密钥"></label><label class="field">每人默认对话轮数<input id="class-limit" type="number" min="0" max="10000" value="20"></label><label class="field"><span>启用 Token 总量限制 <input id="token-enabled" type="checkbox"></span><input id="token-cap" type="number" min="0" max="1000000000" value="0" placeholder="每人 Token 上限"></label><button id="save-config" class="button primary">保存设置</button></div><p class="muted" id="route-note"></p><p id="key-status" class="muted"></p><p id="harness-state" class="muted"></p><div id="overview-message" class="notice" role="status"></div></section></section>
+<section class="card"><h3>DeepSeek Harness</h3><div class="row"><label class="field">连接方式<select id="connection"><option value="gateway">教师机转发</option><option value="direct">学生机直连 API 服务</option></select></label><label class="field">Messages API 根地址<input id="api-base" value="https://api.deepseek.com/anthropic"></label><label class="field">模型 ID<input id="model" value="deepseek-flash" placeholder="例如 deepseek-flash"></label></div><div class="row"><label class="field">API Key<input id="api-key" type="password" autocomplete="new-password" placeholder="留空则保留已配置密钥"></label><label class="field">每人默认对话轮数<input id="class-limit" type="number" min="0" max="10000" value="20"></label><label class="field"><span>启用 Token 总量限制 <input id="token-enabled" type="checkbox"></span><input id="token-cap" type="number" min="0" max="1000000000" value="0" placeholder="每人 Token 上限"></label><button id="save-config" class="button primary">保存设置</button></div><p class="muted" id="route-note"></p><p id="key-status" class="muted"></p><p id="harness-state" class="muted"></p><div id="overview-message" class="notice" role="status"></div></section></section>
 <section id="students-view" ><header><div><span class="eyebrow">CLASS ROSTER</span><h2>学生名单与额度</h2></div><button id="reset-all" class="button">重置全班次数</button></header><details><summary>批量设置个人次数</summary><p class="muted">每行填写姓名，可选个人次数。重名学生请加学号。</p><textarea id="student-roster" placeholder="林同学,20&#10;王同学,12"></textarea><div class="row"><button id="save-roster" class="button primary">保存名单</button><span id="roster-message" class="notice"></span></div></details><section class="card"><div class="tablescroll"><table><thead><tr><th>姓名</th><th>状态</th><th>对话轮数</th><th>Token 用量</th><th>最近活动</th><th>控制</th></tr></thead><tbody id="student-rows"></tbody></table></div></section></section>
 <section id="submissions-view" ><header><div><span class="eyebrow">STUDENT UPLOADS</span><h2>已收作品</h2></div><span class="pill">文件保存在教师机</span></header><p class="muted">点击文件名下载。</p><section id="submission-list" class="card"></section></section>
 </main><footer style="padding:12px 34px 22px;color:#85877f;font-size:11px;text-align:right">作者：科学城春蕾学校 · 信息科技李老师 · Zlib</footer></div>
@@ -31,22 +31,45 @@ function action(label,handler,kind=''){const button=document.createElement('butt
 function renderStudents(){const rows=$('#student-rows');rows.replaceChildren();if(!state.students.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='empty';td.textContent='名单为空。学生登录后会出现在这里。';tr.append(td);rows.append(tr);return}for(const student of state.students){const tr=document.createElement('tr');const cells=['name','mode','used','cap','seen','actions'].map(()=>document.createElement('td'));cells[0].textContent=student.name;const badge=document.createElement('span');badge.className='badge '+(student.mode==='pending'?'pending':student.mode==='paused'?'paused':'');badge.textContent=({pending:'待批准',active:'已批准',paused:'已暂停'})[student.mode]||student.mode;cells[1].append(badge);const roundLimit=student.cap??state.cap;const roundWrap=document.createElement('div');roundWrap.className='meter-cell';const roundProgress=document.createElement('progress');roundProgress.max=roundLimit||1;roundProgress.value=Math.max(0,roundLimit-student.used);const roundText=document.createElement('span');roundText.textContent='余 '+Math.max(0,roundLimit-student.used)+' / '+roundLimit;roundWrap.append(roundProgress,roundText);cells[2].append(roundWrap);const tokenLimit=state.token_enabled?state.token_cap:0;if(state.token_enabled){const tokenWrap=document.createElement('div');tokenWrap.className='meter-cell';const tokenProgress=document.createElement('progress');tokenProgress.max=tokenLimit||1;tokenProgress.value=Math.max(0,tokenLimit-student.token_used);const tokenText=document.createElement('span');tokenText.textContent='余 '+Math.max(0,tokenLimit-student.token_used)+' / '+tokenLimit;tokenWrap.append(tokenProgress,tokenText);cells[3].append(tokenWrap)}else cells[3].textContent='已用 '+student.token_used;cells[4].textContent=student.seen?new Date(student.seen).toLocaleTimeString('zh-CN'):'—';cells[5].className='actions';const perform=(label,kind)=>cells[5].append(action(label,async()=>{try{state=await api('student',{id:student.id,action:kind});render()}catch(error){message(error.message,true,'#roster-message')}}));if(student.mode==='pending')perform('批准','active');if(student.mode==='active')perform('暂停','paused');if(student.mode==='paused')perform('恢复','active');perform('重置次数','reset');perform('解绑','release');tr.append(...cells);rows.append(tr)}}
 function renderSubmissions(){
   const list=$('#submission-list');
-  list.textContent=state.submissions.length?'':'暂时没有作品上交。';
+  list.replaceChildren();
+  if(!state.submissions.length){list.textContent='暂时没有作品上交。';return}
   for(const item of state.submissions){
-    const row=document.createElement('p');
-    const filename=item.filename||item.name+'.sb3';
-    row.append(item.student_name+' · '+new Date(item.created).toLocaleString()+' ',
-      action(filename,()=>download('/submission/file?id='+item.id,filename)));
-    list.append(row);
+    const card=document.createElement('article');
+    card.className='submission-card';
+    const top=document.createElement('div');
+    top.className='submission-top';
+    const title=document.createElement('b');
+    title.textContent=item.name||item.filename||'未命名作品';
+    const badge=document.createElement('span');
+    badge.className='badge '+(item.status==='pending'?'pending':item.status==='rejected'?'paused':'');
+    badge.textContent=({pending:'待审核',approved:'已通过',rejected:'已退回'})[item.status]||item.status;
+    top.append(title,badge);
+    const meta=document.createElement('p');
+    meta.textContent=item.student_name+' · '+new Date(item.created).toLocaleString()+' · '+(item.filename||'作品文件');
+    const controls=document.createElement('div');
+    controls.className='actions';
+    controls.append(action('下载作品',()=>download('/submission/file?id='+item.id,item.filename||item.name+'.sb3')));
+    if(item.status==='pending'){
+      controls.append(action('通过',()=>reviewSubmission(item.id,'approved'),'primary'));
+      controls.append(action('退回',()=>reviewSubmission(item.id,'rejected'),'warn'));
+    }
+    if(item.status==='approved') controls.append(action('生成 EXE',()=>download('/export','classroom-game-'+item.id+'.exe',item.id),'primary'));
+    card.append(top,meta,controls);
+    list.append(card);
   }
+}
+async function reviewSubmission(id,status){
+  try{
+    state=await api('submission',{id,status});
+    render();
+    message(status==='approved'?'作品已通过审核。':'作品已退回。');
+  }catch(error){message(error.message,true)}
 }
 async function download(path,name,id){try{const options={method:path==='/export'?'POST':'GET',headers:{'X-Class-Admin':nonce,'Content-Type':'application/json'}};if(options.method==='POST')options.body=JSON.stringify({id});const response=await fetch(path,options);if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error?.message||'下载失败。');const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);message(path==='/export'?'EXE 已生成并下载。':'已开始下载。')}catch(error){message(error.message,true)}}
 async function refresh(){try{state=await api('state',null,'GET');render()}catch(error){message(error.message,true)}}
 function updateRoute(){
   const direct=$('#connection').value==='direct';
-  $('#api-base').disabled=direct;
-  $('#api-key').disabled=direct;
-  $('#route-note').textContent=direct?'直连包会包含共用 API Key，学生可提取。保存密钥后点击“重新生成学生端”。新包里的 Harness 直连 DeepSeek，教师端控制依赖课堂插件。':'教师机负责转发模型请求。切换方式后请重新生成学生端。';
+  $('#route-note').textContent=direct?'新生成的学生包会按上方地址和模型直连 API 服务，并包含共用 API Key，学生可以提取。请只向本班学生分发。':'教师机按上方地址和模型转发请求。切换连接方式后请重新生成学生端。';
 }
 $('#connection').onchange=updateRoute;
 $('#refresh').onclick=refresh;

@@ -6,6 +6,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Sockets;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
 using System.Reflection;
@@ -21,12 +23,14 @@ internal sealed class StudentLauncher : Form
     private readonly Label _status = new Label();
     private Process _harness;
     private bool _opened;
+    private int _port;
+    private string _harnessUrl;
 
     private StudentLauncher()
     {
         Text = "信息课游戏平台";
-        ClientSize = new Size(430, 175);
-        MinimumSize = new Size(430, 175);
+        ClientSize = new Size(430, 150);
+        MinimumSize = new Size(430, 150);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -37,11 +41,10 @@ internal sealed class StudentLauncher : Form
         _status.AutoSize = true;
         _status.Location = new Point(26, 61);
         var open = new Button { Text = "打开 Harness", AutoSize = true, Location = new Point(26, 105) };
-        open.Click += delegate { OpenBrowser("http://127.0.0.1:13222/"); };
+        open.Click += delegate { OpenBrowser(_harnessUrl ?? "http://127.0.0.1:" + _port + "/"); };
         var exit = new Button { Text = "退出", AutoSize = true, Location = new Point(320, 105) };
         exit.Click += delegate { Close(); };
-        var author = new Label { Text = "作者：科学城春蕾学校 · 信息科技李老师", AutoSize = true, ForeColor = Color.Gray, Font = new Font(Font.FontFamily, 8.5F), Location = new Point(26, 145) };
-        Controls.AddRange(new Control[] { title, _status, open, exit, author });
+        Controls.AddRange(new Control[] { title, _status, open, exit });
         Load += delegate { StartHarness(); };
         FormClosing += OnClosing;
     }
@@ -84,10 +87,12 @@ internal sealed class StudentLauncher : Form
 
         var node = Path.Combine(_root, "node.exe");
         var script = Path.Combine(_root, "launch.mjs");
+        _port = FindAvailablePort();
+        _harnessUrl = "http://127.0.0.1:" + _port + "/";
         var start = new ProcessStartInfo
         {
             FileName = node,
-            Arguments = "\"" + script + "\" --teacher-url \"" + teacherUrl.Replace("\"", "") + "\" --port 13222 --no-open",
+            Arguments = "\"" + script + "\" --teacher-url \"" + teacherUrl.Replace("\"", "") + "\" --port " + _port + " --no-open",
             WorkingDirectory = _root,
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -95,7 +100,7 @@ internal sealed class StudentLauncher : Form
             RedirectStandardError = true,
         };
         start.EnvironmentVariables["CLASSROOM_TEACHER_URL"] = teacherUrl;
-        start.EnvironmentVariables["CLASSROOM_DEEPSEEK_KEY"] = direct ? apiKey : "";
+        start.EnvironmentVariables["CLASSROOM_API_KEY"] = direct ? apiKey : "";
         try
         {
             _harness = Process.Start(start);
@@ -122,6 +127,7 @@ internal sealed class StudentLauncher : Form
         var url = args.Data.Substring(index + marker.Length).Trim();
         if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return;
         _opened = true;
+        _harnessUrl = url;
         BeginInvoke(new Action(delegate { OpenBrowser(url); _status.Text = "Harness 已启动。右上角课堂控制可登录。"; }));
     }
 
@@ -134,6 +140,14 @@ internal sealed class StudentLauncher : Form
     private static void OpenBrowser(string url)
     {
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    }
+
+    private static int FindAvailablePort()
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        try { return ((IPEndPoint)listener.LocalEndpoint).Port; }
+        finally { listener.Stop(); }
     }
 
     private void OnClosing(object sender, FormClosingEventArgs args)

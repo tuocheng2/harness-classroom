@@ -1,107 +1,76 @@
 # Harness Classroom
 
-Harness Classroom 将教师课堂管理接入原生 DeepSeek Harness。学生继续使用 Harness 的对话、工作区和工具，教师可管理登录批准、对话轮数、Token 用量和作品提交。
+在信息课堂里让学生体验 AI Agent，常见难点是逐个配置账号、安装运行环境和管理 API 用量。Harness Classroom 把这些步骤收进教师端和学生启动包，教师下载课堂版、解压并双击教师端，学生端即可由教师端生成。学生解压后双击“启动.exe”，打开原生 Harness 工作台并输入姓名和课堂码，教师可以在控制台批准学生、按对话轮数管理额度、查看 Token 进度和审核作品。
 
-**作者：科学城春蕾学校 · 信息科技李老师** · **许可证：Zlib**
+学生端基于最新版 DeepSeek Harness，默认推荐 DeepSeek，也支持在教师控制台配置兼容的 API 服务地址和 API Key。
 
-<p>
-  <a href="https://github.com/tuocheng2/harness-classroom">项目源码</a> ·
-  <a href="https://github.com/tuocheng2/harness-classroom/issues">问题反馈</a> ·
-  <a href="LICENSE">许可证</a>
+<p align="center">
+  <a href="https://github.com/tuocheng2/harness-classroom/releases/latest/download/Harness-Classroom-Windows-v1.0.1.zip"><strong>⬇️ 下载 Windows 课堂版（解压即用）</strong></a>
 </p>
 
-<p align="center"><img src="docs/screenshots/teacher-overview.png" alt="教师控制台课堂与模型设置" width="900"></p>
+<p align="center"><img src="docs/screenshots/student-classroom.png" alt="学生在 Harness 工作台中使用课堂控制面板" width="900"></p>
 
-## 功能
+<p align="center">
+  <a href="https://github.com/tuocheng2/harness-classroom/releases">全部版本</a> ·
+  <a href="https://github.com/tuocheng2/harness-classroom/issues">问题反馈</a> ·
+  <a href="LICENSE">Zlib 许可证</a>
+</p>
 
-- **原生学生工作台**：保留 Harness 的聊天、工作区和工具，学生端附带轻量课堂面板。
-- **课堂准入**：学生输入姓名和课堂码，教师批准后开始使用。
-- **按量管理**：设置默认或个人对话轮数，可选择开启 Token 总量限制，并查看每位学生的剩余进度。
-- **两种连接方式**：教师机转发模型请求，或让学生机直连 DeepSeek 官方 API。
-- **作品收集**：学生提交项目文件，教师在控制台查看并下载；服务端提供作品打包为 EXE 的接口。
-- **免命令行启动**：教师和学生使用 Windows 启动程序，无需手动配置服务地址。
+## 教师如何使用
 
-## 界面截图
+下载上方课堂版压缩包后完整解压，双击“教师端.exe”。教师端会自动启动课堂服务并打开控制台。教师在控制台设置 API 服务地址、API Key、模型和每位学生的默认对话轮数，可以按需打开 Token 总量限制。保存设置后，教师端会生成“学生端-课堂版.zip”，把这个压缩包发给学生即可。
 
-截图使用临时演示数据，不包含真实学生名单或课堂记录。
+学生端解压后双击“启动.exe”，浏览器会打开 Harness 工作台。学生输入姓名和课堂码，教师在控制台批准后开始使用。学生完成作品后，在右上角课堂面板选择作品文件并提交，教师可以查看作品、下载原文件、通过或退回审核，审核通过后生成 Windows EXE。
+
+## 教师端能解决什么
+
+教师只需要维护一套课堂配置，学生端的 Harness、Node.js 运行时和课堂插件都已经放进下载包。课堂服务可以按学生记录对话轮数和 Token 用量，教师能看到每个人的剩余额度进度条，随时暂停请求、重置额度或解绑设备。作品提交和审核集中在同一个后台页面，课堂活动可以直接围绕学生的 AI Agent 项目展开。
+
+## 课堂界面
+
+### 学生在 Harness 工作台中登录课堂并查看用量
+
+截图包含完整 Harness 工作区和右上角课堂面板，学生可以在同一页面查看登录状态、剩余对话轮数、Token 用量和作品提交入口。
+
+![学生在 Harness 工作台中使用课堂控制面板](docs/screenshots/student-classroom.png)
 
 ### 教师设置课堂和模型
 
-![教师控制台设置课堂码、连接方式、模型和额度](docs/screenshots/teacher-overview.png)
+教师端提供课堂码、连接方式、模型、API 服务地址、API Key、对话轮数和 Token 上限设置。学生端下载地址与课堂状态也会显示在首页。
 
-### 查看学生批准状态和剩余额度
+![教师设置课堂与模型](docs/screenshots/teacher-overview.png)
 
-![教师查看学生状态、剩余对话轮数和 Token 用量](docs/screenshots/teacher-students.png)
+### 教师查看学生额度
 
-### 审核学生提交的作品
+教师可以按学生查看批准状态、剩余对话轮数、Token 余量和最近活动，并进行暂停、恢复、重置次数和解绑操作。
 
-![教师控制台中的学生作品列表](docs/screenshots/teacher-submissions.png)
+![教师查看学生状态和剩余额度](docs/screenshots/teacher-students.png)
 
-### 学生在 Harness 中登录课堂并查看用量
+### 教师审核学生提交的作品
 
-![Harness 学生端的课堂登录和用量面板](docs/screenshots/student-classroom.png)
+作品列表显示提交学生、时间、文件名和审核状态。教师可以下载原文件、通过或退回作品，审核通过后直接生成 EXE。
 
-### 学生提交作品
+![教师查看、审核并导出学生作品](docs/screenshots/teacher-submissions.png)
 
-![学生提交作品后的课堂面板](docs/screenshots/student-upload.png)
+## API 与连接方式
 
-## 快速开始
+教师端支持教师机转发和学生机直连两种连接方式。API 服务地址、模型和 API Key 都在教师控制台配置，默认配置适合 DeepSeek Harness 的 Messages 接口，也可以按课堂网络环境改用兼容的服务地址。
 
-### 从源码构建
+直连模式会把共享 API Key 放进学生包，持有学生包的人可以提取该密钥。课堂使用时请只向本班学生分发，并在需要时轮换密钥。教师机转发模式由教师机统一转发模型请求，学生包中不包含共享 API Key。
 
-在 Windows 10 或 11 上安装 Node.js、npm 和 .NET Framework 编译工具，然后在项目根目录运行：
+课堂用量按对话轮数计算，一条学生消息计为一轮。教师可以额外开启 Token 总量限制，Token 用量以模型返回的 usage 为准。
 
-```powershell
-.\scripts\setup.ps1
-```
+## Windows 课堂版
 
-脚本会安装锁定版本的 Harness 依赖，并生成 `教师端.exe` 和 `student\启动.exe`。首次构建需要联网。
+课堂版压缩包已经包含学生端 Harness、锁定版本的 Node.js 运行时、课堂插件、教师服务和 Windows 启动程序。教师端和学生端都可以从图形界面启动，课堂使用时不需要安装 Node.js 或执行命令行脚本。
 
-### 教师开课
-
-1. 双击 `教师端.exe`，打开教师控制台。
-2. 选择模型连接方式，设置模型、默认对话轮数和可选 Token 上限。
-3. 添加学生名单，程序会生成 `学生端-课堂版.zip`。
-4. 把学生包发给本班学生。教师端保持运行，并在控制台批准学生。
-5. 在作品页查看学生提交的文件。
-
-### 学生加入课堂
-
-1. 解压教师发来的学生包。
-2. 双击 `启动.exe`。
-3. 在 Harness 课堂面板输入姓名和课堂码，等待教师批准。
-4. 完成项目后，在课堂面板上交作品。
-
-## 连接方式与用量
-
-- **教师机转发**：DeepSeek API Key 保存在教师服务进程中，学生请求经教师机转发。
-- **学生机直连**：模型请求从学生机发送至 DeepSeek 官方 API。生成的学生包会包含教师共享的 API Key，收到学生包的人可以提取该密钥。请只分发给本班学生，并在密钥泄露时及时轮换。
-
-同一条 Harness 用户消息计为一轮，即使 Agent 在这一轮内发起多个模型调用。Token 用量依据模型返回的 usage 统计，服务商未返回 usage 时无法精确计量。
-
-## 数据与隐私
-
-- 教师端课堂数据库保存在 `teacher\data`，不包含在 Git 仓库中。
-- 学生项目保存在学生机本地工作区，提交作品存放在教师机数据库中。
-- 不要提交 API Key、`classroom.json`、课堂数据库、学生包、`node_modules` 或下载的 `node.exe`。
-
-## 开发与测试
-
-```powershell
-student\node.exe --test teacher\classroom-control\student-gateway.test.mjs teacher\classroom-control\test.mjs
-student\node.exe --check student\launch.mjs
-student\node.exe --check student\plugin.mjs
-student\node.exe --check teacher\classroom-control\index.js
-.\scripts\verify-attribution.ps1
-```
-
-主要代码位于 `student\`、`teacher\classroom-control\` 和 `teacher\teacher-client.cs`。Windows 启动器由 `scripts\build-launchers.ps1` 构建。
+再次下载课堂版请使用 [GitHub Releases](https://github.com/tuocheng2/harness-classroom/releases)。
 
 ## 版本更新
 
-| 日期 / 版本 | 更新内容 |
+| 版本 | 更新内容 |
 | --- | --- |
-| 2026-12-17 | 采用 Zlib 许可证，补充中文说明、功能截图和署名/图片溯源检查。 |
+| 1.0.1 · 2026-12-17 | 更新至 DeepSeek Harness 0.3.0-rc.3，完善作品审核与 EXE 导出流程，优化学生端课堂截图和 Windows 一键安装包。 |
 | 1.0.0 · 2026-12-16 | 发布教师控制台、学生课堂面板、用量管理和作品提交流程。 |
 
 ## 联系交流
@@ -110,17 +79,13 @@ AI+教育资源分享、作品指导、课题申报与教育交流，可通过�
 
 <table>
   <tr>
-    <td align="center"><a href="docs/assets/contact-xhs.jpg"><img src="docs/assets/contact-xhs.jpg" alt="小红书联系卡片，点击查看原图" width="180"></a><br><b>小红书</b></td>
-    <td align="center"><a href="docs/assets/contact-wechat.png"><img src="docs/assets/contact-wechat.png" alt="微信联系二维码，点击查看原图" width="180"></a><br><b>微信</b></td>
+    <td align="center"><a href="docs/assets/contact-xhs.jpg"><img src="docs/assets/contact-xhs.jpg" alt="小红书联系卡片" width="180"></a><br><b>小红书</b></td>
+    <td align="center"><a href="docs/assets/contact-wechat.png"><img src="docs/assets/contact-wechat.png" alt="微信联系二维码" width="180"></a><br><b>微信</b></td>
   </tr>
 </table>
 
-## 许可证、署名与作品溯源
+## 许可证
 
-项目采用 [Zlib 许可证](LICENSE)。源码再发布时保留许可声明，修改版清楚标注，并遵守许可证中的来源说明要求。第三方软件包保留其各自的版权和许可证。
+项目采用 [Zlib 许可证](LICENSE)。第三方软件包和 DeepSeek Harness 保留各自的版权与许可证声明。
 
-项目自有源码文件带有作者和 SPDX 许可标记，首页与功能截图保留来源水印。运行 `scripts\verify-attribution.ps1` 可检查署名、许可标记和截图文件完整性。此检查用于作品溯源，不能阻止文件被修改，也不属于数字签名。
-
-替换或新增功能截图后，先运行 `student\node.exe scripts\watermark-screenshots.cjs` 写入 PNG 来源元数据并更新图片清单，再运行署名校验。
-
-DeepSeek Harness 及其依赖由各自权利人维护，沿用上游许可。
+本项目由科学城春蕾学校 · 信息科技李老师维护。作者信息见 [AUTHORS.md](AUTHORS.md)。

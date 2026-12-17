@@ -32,8 +32,9 @@ const connection = await fetch(teacherUrl + '/connection', {
   signal: AbortSignal.timeout(5000), redirect:'error'
 }).then(response => response.ok ? response.json() : null).catch(() => null);
 const direct = connection?.direct === true;
-const model = connection?.model === 'deepseek-v4-pro' ? 'deepseek-v4-pro' : 'deepseek-flash';
-const endpoint = direct ? 'https://api.deepseek.com/anthropic' : teacherUrl + '/classroom';
+const configuredModel = String(connection?.model || 'deepseek-flash').trim();
+const model = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,149}$/.test(configuredModel) ? configuredModel : 'deepseek-flash';
+const endpoint = direct ? String(connection?.base || 'https://api.deepseek.com/anthropic').replace(/\/+$/, '') : teacherUrl + '/classroom';
 mkdirSync(profile, { recursive: true });
 mkdirSync(workspace, { recursive: true });
 writeFileSync(join(profile, 'package.json'), JSON.stringify({
@@ -60,7 +61,7 @@ writeFileSync(join(profile, 'cordis.patch.yml'), [
   '- id: llm-deepseek',
   '  config:',
   `    baseURL: ${yamlString(endpoint)}`,
-  direct ? '    apiKeyEnv: CLASSROOM_DEEPSEEK_KEY' : '    apiKeyEnv: CLASSROOM_LOCAL',
+  direct ? '    apiKeyEnv: CLASSROOM_API_KEY' : '    apiKeyEnv: CLASSROOM_LOCAL',
   '- insert:',
   '    - id: classroom-control',
   `      name: ${yamlString(plugin)}`,

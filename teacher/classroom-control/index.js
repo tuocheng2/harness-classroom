@@ -134,7 +134,7 @@ function admit(student, roundKeyValue, sessionId, direct){
   const current=settings();
   if(current.paused)fail(403,'教师已暂停本节课的 AI 请求');
   if(Boolean(current.direct)!==direct)fail(403,'教师已切换连接方式，请重启学生端');
-  if(!direct&&!key)fail(503,'教师尚未配置 DeepSeek API');
+  if(!direct&&!key)fail(503,'教师尚未配置模型 API Key');
   if(student.mode!=='active')fail(403,student.mode==='pending'?'等待教师批准':'教师已暂停请求');
   const limit=student.cap??current.cap;
   if(current.token_enabled&&current.token_cap>0&&student.token_used>=current.token_cap)fail(403,'本节课 Token 总量已用完');
@@ -210,7 +210,7 @@ async function pipeUpstream(response,res,onUsage=()=>{}){
 async function proxyStudentApi(req,res,url){
   const suffix=url.pathname.slice('/classroom'.length);
   if(req.method==='GET'&&suffix==='/v1/models'){
-    return send(res,200,{data:[{id:settings().model,object:'model',owned_by:'deepseek'}],object:'list'});
+    return send(res,200,{data:[{id:settings().model,object:'model',owned_by:'classroom'}],object:'list'});
   }
   if(req.method!=='POST'||suffix!=='/v1/messages')fail(404,'课堂只提供消息接口');
   const payload=await read(req,maxModelRequestBytes);
@@ -234,7 +234,7 @@ async function proxyStudentApi(req,res,url){
   }
 
   let upstream;
-  try{upstream=await fetch(upstreamUrl(url.pathname),{method:req.method,headers,body,redirect:'error',signal:AbortSignal.timeout(300000)})}catch(error){fail(502,'连接 DeepSeek API 失败：'+error.message)}
+  try{upstream=await fetch(upstreamUrl(url.pathname),{method:req.method,headers,body,redirect:'error',signal:AbortSignal.timeout(300000)})}catch(error){fail(502,'连接模型 API 失败：'+error.message)}
   return pipeUpstream(upstream,res,(amount)=>{
     db.prepare('UPDATE students SET token_used=token_used+?,seen=? WHERE id=?').run(amount,Date.now(),student.id);
   });
@@ -259,8 +259,8 @@ async function admin(req,res){
   if(req.method==='GET'&&req.url==='/student-config'){
     if(req.headers['x-class-admin']!==adminNonce)fail(403,'刷新教师页后重试');
     const current=settings();
-    if(current.direct&&!key)fail(409,'直连模式需先在教师端配置 DeepSeek API Key');
-    return send(res,200,{direct:Boolean(current.direct),model:current.model,teacherUrl:'http://127.0.0.1:'+port,apiKey:current.direct?key:''});
+    if(current.direct&&!key)fail(409,'直连模式需先在教师端配置 API Key');
+    return send(res,200,{direct:Boolean(current.direct),base:current.base,model:current.model,teacherUrl:'http://127.0.0.1:'+port,apiKey:current.direct?key:''});
   }
   if(req.headers['x-class-admin']!==adminNonce)fail(403,'刷新教师页后重试');
   if(req.method==='GET'&&req.url==='/state')return send(res,200,adminState());
@@ -286,7 +286,7 @@ async function admin(req,res){
     const nextKey=String(x.key||'').trim();
     if(nextKey&&!/^[\x21-\x7e]+$/.test(nextKey))fail(400,'密钥格式无效');
     const old=settings();
-    if(!['deepseek-flash','deepseek-v4-pro'].includes(model))fail(400,'当前配置不支持此模型');
+    if(!/^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,149}$/.test(model))fail(400,'模型 ID 格式无效');
     const tokenEnabled=Boolean(x.tokenEnabled);
     const tokenCap=tokenQuota(Number(x.tokenCap||0));
     if(tokenEnabled&&tokenCap===0)fail(400,'启用 Token 限制时请填写大于 0 的上限');
@@ -386,7 +386,7 @@ async function gateway(req,res){
   }
   if(req.method==='GET'&&url.pathname==='/connection'){
     const c=settings();
-    return send(res,200,{direct:Boolean(c.direct),model:c.model});
+    return send(res,200,{direct:Boolean(c.direct),base:c.base,model:c.model});
   }
   if(url.pathname.startsWith('/classroom/v1/'))return proxyStudentApi(req,res,url);
   validateOrigin(req);

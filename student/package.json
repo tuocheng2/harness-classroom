@@ -7,8 +7,8 @@
     "node": ">=24.22.3"
   },
   "dependencies": {
-    "@deepseek-ai/dsh": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-web-app": "0.3.0-rc.2"
+    "@deepseek-ai/dsh": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-web-app": "0.3.0-rc.3"
   },
   "scripts": {
     "test": "node --test ../teacher/classroom-control/student-gateway.test.mjs ../teacher/classroom-control/test.mjs",

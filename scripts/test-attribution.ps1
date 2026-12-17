@@ -16,13 +16,13 @@ $files = @(
     'student\student-launcher.cs', 'teacher\classroom-control\game-launcher.cs',
     'teacher\classroom-control\index.js', 'teacher\classroom-control\exe-packager.mjs',
     'teacher\classroom-control\student-gateway.test.mjs', 'teacher\classroom-control\test.mjs',
-    'student\launch.mjs', 'scripts\setup.ps1', 'scripts\build-launchers.ps1',
+    'student\launch.mjs', 'scripts\setup.ps1', 'scripts\build-launchers.ps1', 'scripts\package-windows.py',
     'scripts\verify-attribution.ps1', 'scripts\test-attribution.ps1', 'scripts\watermark-screenshots.cjs',
     'scripts\watermark-screenshots.cjs',
     '.github\workflows\windows-ci.yml', 'start.cmd', 'docs\screenshots\manifest.json',
     'docs\screenshots\teacher-overview.png', 'docs\screenshots\teacher-students.png',
     'docs\screenshots\teacher-submissions.png', 'docs\screenshots\student-classroom.png',
-    'docs\screenshots\student-upload.png', 'docs\assets\contact-xhs.jpg', 'docs\assets\contact-wechat.png'
+    'docs\assets\contact-xhs.jpg', 'docs\assets\contact-wechat.png'
 )
 
 try {

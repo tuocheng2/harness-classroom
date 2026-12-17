@@ -5,23 +5,19 @@
   "assets": [
     {
       "path": "docs/screenshots/teacher-overview.png",
-      "sha256": "4e21b09cfa8f97dc7eb50cb4769aadf26c1021ee8103a352215780471abeafd5"
+      "sha256": "08d24840d99cdef66b5aeb020d1211688089ea7d0e636a24603e104f2d66764d"
     },
     {
       "path": "docs/screenshots/teacher-students.png",
-      "sha256": "ce90322643e560ad08ad268b44a49f6d18edb2de2721e650ffa6d75aad145b0d"
+      "sha256": "b011356d44408c3b81a81ee609e1995f36139b2fda5a3e37689072e3df2351e5"
     },
     {
       "path": "docs/screenshots/teacher-submissions.png",
-      "sha256": "0f208ae5ec93763515b5d6893655efdea6ca1ae685f5f6667543eb1f6c34954c"
+      "sha256": "11894797c347d510aae1034f0c5eaeac6913c5ca7f1d73a939ec4c40b4a0581a"
     },
     {
       "path": "docs/screenshots/student-classroom.png",
-      "sha256": "88ea1a2317a07282fe9829aa8189c3e56c20bde7902970ec6dce3d6d4a59c01b"
-    },
-    {
-      "path": "docs/screenshots/student-upload.png",
-      "sha256": "a6d6e5c830dc4085f14df4364fbb9f308e0c790b2a396c2c36c280eb8eac57cf"
+      "sha256": "1ed480b115da060efef73cb51b22950452a4b16bc7663d1979928e336cae345d"
     }
   ]
 }

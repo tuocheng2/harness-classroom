@@ -7,10 +7,12 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
@@ -29,6 +31,8 @@ internal sealed class TeacherClient : Form
     private readonly Label _package = new Label();
     private Process _server;
     private bool _ownsServer;
+    private int _adminPort;
+    private int _servicePort;
     private string _teacherUrl;
     private string _packagePath;
     private Timer _openTimer;
@@ -56,7 +60,7 @@ internal sealed class TeacherClient : Form
         _package.Location = new Point(28, 160);
 
         var openConsole = new Button { Text = "打开教师控制台", AutoSize = true, Location = new Point(28, 220) };
-        openConsole.Click += delegate { OpenUrl("http://127.0.0.1:13220/"); };
+        openConsole.Click += delegate { OpenUrl("http://127.0.0.1:" + _adminPort + "/"); };
         var regenerate = new Button { Text = "重新生成学生端", AutoSize = true, Location = new Point(170, 220) };
         regenerate.Click += delegate { GeneratePackageAsync(); };
         var openFolder = new Button { Text = "打开文件位置", AutoSize = true, Location = new Point(310, 220) };
@@ -88,7 +92,10 @@ internal sealed class TeacherClient : Form
             return;
         }
 
-        _teacherUrl = "http://" + FindLanAddress() + ":13221";
+        _adminPort = FindAvailablePort();
+        _servicePort = FindAvailablePort();
+        while (_servicePort == _adminPort) _servicePort = FindAvailablePort();
+        _teacherUrl = "http://" + FindLanAddress() + ":" + _servicePort;
         _address.Text = "学生端服务地址  " + _teacherUrl;
 
         try
@@ -104,8 +111,8 @@ internal sealed class TeacherClient : Form
                 RedirectStandardError = true,
             };
             start.EnvironmentVariables["CLASS_BIND"] = "0.0.0.0";
-            start.EnvironmentVariables["CLASS_ADMIN_PORT"] = "13220";
-            start.EnvironmentVariables["CLASS_PORT"] = "13221";
+            start.EnvironmentVariables["CLASS_ADMIN_PORT"] = _adminPort.ToString();
+            start.EnvironmentVariables["CLASS_PORT"] = _servicePort.ToString();
             start.EnvironmentVariables["CLASS_DATA"] = Path.Combine(_root, "teacher", "data");
             _server = Process.Start(start);
             _ownsServer = _server != null;
@@ -130,7 +137,7 @@ internal sealed class TeacherClient : Form
         _openTimer.Tick += delegate
         {
             _openTimer.Stop();
-            OpenUrl("http://127.0.0.1:13220/");
+            OpenUrl("http://127.0.0.1:" + _adminPort + "/");
         };
         _openTimer.Start();
     }
@@ -170,16 +177,21 @@ internal sealed class TeacherClient : Form
         if (!File.Exists(entry)) throw new FileNotFoundException("缺少 Harness 文件 " + entry);
         var output = Path.Combine(_root, "学生端-课堂版.zip");
         var temp = output + "." + Guid.NewGuid().ToString("N") + ".part";
+        var moduleView = Path.Combine(Path.GetTempPath(), "hcc-" + Guid.NewGuid().ToString("N").Substring(0, 12));
+        var shortModulePath = Path.Combine(moduleView, "node_modules");
         try
         {
+            Directory.CreateDirectory(moduleView);
+            CreateDirectoryJunction(modules, shortModulePath);
             using (var zip = ZipFile.Open(temp, ZipArchiveMode.Create, Encoding.UTF8))
             {
                 foreach (var name in new[] { "启动.exe", "node.exe", "launch.mjs", "plugin.mjs" })
-                    zip.CreateEntryFromFile(Path.Combine(source, name), name, CompressionLevel.Fastest);
+                    AddFile(zip, Path.Combine(source, name), name);
                 WriteText(zip, "teacher-url.txt", teacherUrl);
                 var studentConfig = new Dictionary<string, object>
                 {
                     { "direct", classroom.direct },
+                    { "base", classroom.@base },
                     { "model", classroom.model },
                     { "teacherUrl", classroom.teacherUrl },
                     { "apiKey", classroom.apiKey },
@@ -189,15 +201,15 @@ internal sealed class TeacherClient : Form
                 foreach (var notice in new[] { "NOTICE", "LICENSE", "AUTHORS.md" })
                 {
                     var noticePath = Path.Combine(_root, notice);
-                    if (File.Exists(noticePath)) zip.CreateEntryFromFile(noticePath, notice, CompressionLevel.Fastest);
+                    if (File.Exists(noticePath)) AddFile(zip, noticePath, notice);
                 }
                 WriteText(zip, "使用说明.txt", classroom.direct
-                    ? "完整解压后双击 启动.exe，进入 Harness 后输入姓名和课堂码。此学生包包含教师共享的 DeepSeek API Key。持有该包的人可以提取 Key，请只发给本班学生，并在 DeepSeek 控制台监控或轮换 Key。"
+                    ? "完整解压后双击 启动.exe，进入 Harness 后输入姓名和课堂码。此学生包包含教师共享的 API Key。持有该包的人可以提取 Key，请只发给本班学生，并在服务商控制台监控或轮换 Key。"
                     : "完整解压后双击 启动.exe。浏览器打开后，输入课堂码和姓名。模型请求由教师机转发。");
-                foreach (var file in Directory.EnumerateFiles(modules, "*", SearchOption.AllDirectories))
+                foreach (var file in Directory.EnumerateFiles(shortModulePath, "*", SearchOption.AllDirectories))
                 {
-                    var relative = file.Substring(source.Length + 1).Replace(Path.DirectorySeparatorChar, '/');
-                    zip.CreateEntryFromFile(file, relative, CompressionLevel.Fastest);
+                    var relative = "node_modules" + file.Substring(shortModulePath.Length).Replace(Path.DirectorySeparatorChar, '/');
+                    AddFile(zip, file, relative);
                 }
             }
             if (File.Exists(output))
@@ -217,7 +229,12 @@ internal sealed class TeacherClient : Form
             File.Move(temp, output);
             return output;
         }
-        finally { if (File.Exists(temp)) File.Delete(temp); }
+        finally
+        {
+            if (Directory.Exists(shortModulePath)) Directory.Delete(shortModulePath, false);
+            if (Directory.Exists(moduleView)) Directory.Delete(moduleView, false);
+            if (File.Exists(temp)) File.Delete(temp);
+        }
     }
 
     private static void WriteText(ZipArchive zip, string name, string content)
@@ -226,24 +243,88 @@ internal sealed class TeacherClient : Form
             writer.WriteLine(content);
     }
 
+    private static void AddFile(ZipArchive zip, string source, string entryName)
+    {
+        var entry = zip.CreateEntry(entryName, CompressionLevel.Fastest);
+        using (var input = new FileStream(ShortPath(source), FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var output = entry.Open())
+            input.CopyTo(output);
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetShortPathName(string longPath, StringBuilder shortPath, uint bufferLength);
+
+    private static string ShortPath(string path)
+    {
+        var full = Path.GetFullPath(path);
+        var capacity = 512u;
+        while (capacity <= 32768u)
+        {
+            var buffer = new StringBuilder((int)capacity);
+            var length = GetShortPathName(full, buffer, capacity);
+            if (length == 0) return full;
+            if (length < capacity) return buffer.ToString();
+            capacity *= 2;
+        }
+        return full;
+    }
+
+    private static void CreateDirectoryJunction(string targetPath, string junctionPath)
+    {
+        var command = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe";
+        var start = new ProcessStartInfo
+        {
+            FileName = command,
+            Arguments = "/d /c mklink /J \"" + junctionPath + "\" \"" + targetPath + "\"",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        using (var process = Process.Start(start))
+        {
+            if (process == null) throw new InvalidOperationException("无法创建 Harness 依赖的临时目录链接。");
+            var output = process.StandardOutput.ReadToEnd();
+            var error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+            if (process.ExitCode != 0 || !Directory.Exists(junctionPath))
+                throw new IOException("无法创建 Harness 依赖的临时目录链接。" + (error + output).Trim());
+        }
+    }
+
     private StudentConfig ReadStudentConfig()
     {
         using (var client = new System.Net.WebClient())
         {
-            var html = client.DownloadString("http://127.0.0.1:13220/");
-            var match = Regex.Match(html, "const nonce='([A-Fa-f0-9]+)'");
-            if (!match.Success) throw new InvalidOperationException("无法读取教师服务配置。请先启动教师服务并刷新教师控制台。");
-            client.Headers["X-Class-Admin"] = match.Groups[1].Value;
-            var json = client.DownloadString("http://127.0.0.1:13220/student-config");
-            var result = new JavaScriptSerializer().Deserialize<StudentConfig>(json);
-            if (result == null) throw new InvalidOperationException("教师服务返回了空的学生配置。");
-            return result;
+            var adminUrl = "http://127.0.0.1:" + _adminPort;
+            Exception lastError = null;
+            for (var attempt = 0; attempt < 40; attempt++)
+            {
+                try
+                {
+                    var html = client.DownloadString(adminUrl + "/");
+                    var match = Regex.Match(html, "const nonce='([A-Fa-f0-9]+)'");
+                    if (!match.Success) throw new InvalidOperationException("教师服务页面缺少会话配置。");
+                    client.Headers["X-Class-Admin"] = match.Groups[1].Value;
+                    var json = client.DownloadString(adminUrl + "/student-config");
+                    var result = new JavaScriptSerializer().Deserialize<StudentConfig>(json);
+                    if (result == null) throw new InvalidOperationException("教师服务返回了空的学生配置。");
+                    return result;
+                }
+                catch (Exception error)
+                {
+                    lastError = error;
+                    System.Threading.Thread.Sleep(250);
+                }
+            }
+            throw new InvalidOperationException("教师服务暂未就绪，请稍后重新生成学生端。", lastError);
         }
     }
 
     private sealed class StudentConfig
     {
         public bool direct { get; set; }
+        public string @base { get; set; }
         public string model { get; set; }
         public string teacherUrl { get; set; }
         public string apiKey { get; set; }
@@ -265,6 +346,14 @@ internal sealed class TeacherClient : Form
             }
         }
         return fallback;
+    }
+
+    private static int FindAvailablePort()
+    {
+        var listener = new TcpListener(IPAddress.Any, 0);
+        listener.Start();
+        try { return ((IPEndPoint)listener.LocalEndpoint).Port; }
+        finally { listener.Stop(); }
     }
 
     private void OpenPackageFolder()

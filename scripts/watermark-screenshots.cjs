@@ -14,7 +14,6 @@ const screenshots = [
   'docs/screenshots/teacher-students.png',
   'docs/screenshots/teacher-submissions.png',
   'docs/screenshots/student-classroom.png',
-  'docs/screenshots/student-upload.png',
 ];
 
 const crcTable = new Uint32Array(256);

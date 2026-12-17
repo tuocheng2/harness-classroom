@@ -60,11 +60,10 @@ function pageScript(config) {
     '#dsh-classroom-control button.primary{background:#557054;border-color:#557054;color:#fff}#dsh-classroom-control button:disabled{opacity:.5;cursor:default}' +
     '#dsh-classroom-control .dsh-hidden{display:none!important}#dsh-classroom-control .dsh-status{color:#557054;font-size:12px}' +
     '#dsh-classroom-control progress{width:150px;height:5px;vertical-align:middle}' +
-    '#dsh-classroom-control .dsh-author{display:block;margin-top:7px;color:#879087;font-size:10px}' +
     '</style>' +
     '<details><summary style="cursor:pointer">加入课堂</summary><p id="dsh-classroom-message">请输入老师发放的课堂码和姓名。</p>' +
     '<div id="dsh-classroom-login"><div class="dsh-row"><input id="dsh-classroom-code" placeholder="课堂码" maxlength="16" autocomplete="off"><input id="dsh-classroom-name" placeholder="姓名" maxlength="24" autocomplete="name"></div><div class="dsh-row"><button class="primary" id="dsh-classroom-login-button">登录课堂</button></div></div>' +
-    '<div id="dsh-classroom-active" class="dsh-hidden"><div class="dsh-status" id="dsh-classroom-identity"></div><div class="dsh-row"><input id="dsh-classroom-file" type="file"><button class="primary" id="dsh-classroom-upload">上交作品</button></div><div class="dsh-row"><button id="dsh-classroom-logout">退出课堂</button></div></div></details><small class="dsh-author">作者：科学城春蕾学校 · 信息科技李老师</small>';
+    '<div id="dsh-classroom-active" class="dsh-hidden"><div class="dsh-status" id="dsh-classroom-identity"></div><div class="dsh-row"><input id="dsh-classroom-file" type="file"><button class="primary" id="dsh-classroom-upload">上交作品</button></div><div class="dsh-row"><button id="dsh-classroom-logout">退出课堂</button></div></div></details>';
   document.body.append(panel);
   const $ = id => panel.querySelector(id);
   const toBase64 = bytes => { let binary = ''; for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000)); return btoa(binary); };
@@ -90,7 +89,7 @@ export function apply(ctx, config) {
   if (config.direct) {
     ctx.on('llm/stream', async function* (options, next) {
       if (!token) throw new Error('请先在右上角加入课堂');
-      if (options.provider !== 'deepseek-official') throw new Error('请选择 DeepSeek API');
+      if (options.provider !== 'deepseek-official') throw new Error('课堂直连需要使用 Harness 内置的 Messages API 适配器。');
       if (!identity || identity.mode !== 'active' || identity.paused) throw new Error('课堂当前未开放模型请求');
       if (options.model !== identity.model) throw new Error('请切换到教师指定的模型 '+identity.model);
       const prompt = options.messages.findLast(m => m.role === 'user' && m.source?.kind === 'user')
