@@ -1,6 +1,6 @@
 # Copyright 2026 科学城春蕾学校 · 信息科技李老师.
 # SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: Zlib
 name: Windows build and tests
 
 on:
@@ -35,3 +35,6 @@ jobs:
       - name: Verify author attribution and license
         shell: pwsh
         run: ./scripts/verify-attribution.ps1
+      - name: Check attribution and screenshot watermark detection
+        shell: pwsh
+        run: ./scripts/test-attribution.ps1

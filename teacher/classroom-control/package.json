@@ -7,7 +7,7 @@
     ".": "./index.js"
   },
   "author": "科学城春蕾学校 · 信息科技李老师",
-  "license": "Apache-2.0",
+  "license": "Zlib",
   "repository": {
     "type": "git",
     "url": "https://github.com/tuocheng2/harness-classroom.git"

@@ -1,7 +1,7 @@
 /*
  * Copyright 2026 科学城春蕾学校 · 信息科技李老师.
  * SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: Zlib
  */
 import { statSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';

@@ -1,0 +1,27 @@
+{
+  "author": "科学城春蕾学校 · 信息科技李老师",
+  "license": "Zlib",
+  "watermark": "Harness Classroom | Copyright 2026 科学城春蕾学校 · 信息科技李老师 | Zlib",
+  "assets": [
+    {
+      "path": "docs/screenshots/teacher-overview.png",
+      "sha256": "4e21b09cfa8f97dc7eb50cb4769aadf26c1021ee8103a352215780471abeafd5"
+    },
+    {
+      "path": "docs/screenshots/teacher-students.png",
+      "sha256": "ce90322643e560ad08ad268b44a49f6d18edb2de2721e650ffa6d75aad145b0d"
+    },
+    {
+      "path": "docs/screenshots/teacher-submissions.png",
+      "sha256": "0f208ae5ec93763515b5d6893655efdea6ca1ae685f5f6667543eb1f6c34954c"
+    },
+    {
+      "path": "docs/screenshots/student-classroom.png",
+      "sha256": "88ea1a2317a07282fe9829aa8189c3e56c20bde7902970ec6dce3d6d4a59c01b"
+    },
+    {
+      "path": "docs/screenshots/student-upload.png",
+      "sha256": "a6d6e5c830dc4085f14df4364fbb9f308e0c790b2a396c2c36c280eb8eac57cf"
+    }
+  ]
+}

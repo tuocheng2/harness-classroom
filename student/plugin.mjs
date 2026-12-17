@@ -1,7 +1,7 @@
 /*
  * Copyright 2026 科学城春蕾学校 · 信息科技李老师.
  * SPDX-FileCopyrightText: 2026 科学城春蕾学校 · 信息科技李老师
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: Zlib
  */
 import { createHash } from 'node:crypto';
 import Schema from '@deepseek-ai/schemastery';
@@ -171,7 +171,7 @@ export function apply(ctx, config) {
 
   ctx.effect(() => ctx.webServer.register({ kind: 'prefix', path: '/classroom/control', auth: 'required', handler: route }));
   ctx.on('webserver/index-inject', table => {
-    table.push({kind:'html',placement:'head',html:'<meta name="author" content="科学城春蕾学校 · 信息科技李老师"><meta name="dcterms.rightsHolder" content="科学城春蕾学校 · 信息科技李老师">'});
+    table.push({kind:'html',placement:'head',html:'<meta name="author" content="科学城春蕾学校 · 信息科技李老师"><meta name="copyright" content="Harness Classroom © 2026 科学城春蕾学校 · 信息科技李老师"><meta name="dcterms.rightsHolder" content="科学城春蕾学校 · 信息科技李老师"><meta name="harness-classroom-provenance" content="Harness Classroom | 科学城春蕾学校 · 信息科技李老师 | Zlib">'});
     table.push({ kind: 'style', text: '#dsh-classroom-control{font-family:system-ui,"Microsoft YaHei",sans-serif}' });
     table.push({ kind: 'script', placement: 'body', text: pageScript(config) });
   });

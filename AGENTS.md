@@ -1,6 +1,6 @@
 # Repository guidance
 
-作者：科学城春蕾学校 · 信息科技李老师 · 许可证：Apache-2.0
+作者：科学城春蕾学校 · 信息科技李老师 · 许可证：Zlib
 
 
 - Keep the student UI on the native DeepSeek Harness web application. Add classroom behavior through `student/plugin.mjs`.

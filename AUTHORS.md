@@ -6,6 +6,6 @@
 - Project: Harness Classroom
 - Copyright year: 2026
 
-When redistributing this project, retain the original copyright and license notices as required by Apache-2.0. Derivative works may identify their own changes and contributors separately, while keeping the original authorship clear.
+Project source code is distributed under the Zlib License. Keep the copyright and license notice in source redistributions, and identify modifications in changed versions.
 
 The project uses DeepSeek Harness packages. Those packages keep their upstream copyright and license notices.
