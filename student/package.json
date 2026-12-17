@@ -18,10 +18,10 @@
   "license": "Zlib",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tuocheng2/harness-classroom.git"
+    "url": "https://github.com/AteacherLi/harness-classroom.git"
   },
   "bugs": {
-    "url": "https://github.com/tuocheng2/harness-classroom/issues"
+    "url": "https://github.com/AteacherLi/harness-classroom/issues"
   },
-  "homepage": "https://github.com/tuocheng2/harness-classroom#readme"
+  "homepage": "https://github.com/AteacherLi/harness-classroom#readme"
 }

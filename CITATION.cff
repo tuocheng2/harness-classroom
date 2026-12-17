@@ -12,7 +12,7 @@ authors:
     role:
       - "Software architect"
       - "Developer"
-repository-code: "https://github.com/tuocheng2/harness-classroom"
+repository-code: "https://github.com/AteacherLi/harness-classroom"
 license: Zlib
 version: "1.0.0"
 date-released: "2026-12-16"

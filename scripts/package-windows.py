@@ -65,7 +65,7 @@ def archive_files(source: Path, relative: str):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="1.0.1")
+    parser.add_argument("--version", default="1.0.2")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 

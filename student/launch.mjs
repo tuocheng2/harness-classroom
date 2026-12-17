@@ -42,7 +42,7 @@ writeFileSync(join(profile, 'package.json'), JSON.stringify({
   private: true,
   author: '科学城春蕾学校 · 信息科技李老师',
   license: 'Zlib',
-  repository: 'https://github.com/tuocheng2/harness-classroom',
+  repository: 'https://github.com/AteacherLi/harness-classroom',
   dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] } },
 }, null, 2) + '\n');
 writeFileSync(join(profile, 'cordis.yml'), '[]\n');

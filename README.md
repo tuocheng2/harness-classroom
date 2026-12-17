@@ -5,14 +5,14 @@
 学生端基于最新版 DeepSeek Harness，默认推荐 DeepSeek，也支持在教师控制台配置兼容的 API 服务地址和 API Key。
 
 <p align="center">
-  <a href="https://github.com/tuocheng2/harness-classroom/releases/latest/download/Harness-Classroom-Windows-v1.0.1.zip"><strong>⬇️ 下载 Windows 课堂版（解压即用）</strong></a>
+  <a href="https://github.com/AteacherLi/harness-classroom/releases/latest/download/Harness-Classroom-Windows-v1.0.2.zip"><strong>⬇️ 下载 Windows 课堂版（解压即用）</strong></a>
 </p>
 
 <p align="center"><img src="docs/screenshots/student-classroom.png" alt="学生在 Harness 工作台中使用课堂控制面板" width="900"></p>
 
 <p align="center">
-  <a href="https://github.com/tuocheng2/harness-classroom/releases">全部版本</a> ·
-  <a href="https://github.com/tuocheng2/harness-classroom/issues">问题反馈</a> ·
+  <a href="https://github.com/AteacherLi/harness-classroom/releases">全部版本</a> ·
+  <a href="https://github.com/AteacherLi/harness-classroom/issues">问题反馈</a> ·
   <a href="LICENSE">Zlib 许可证</a>
 </p>
 
@@ -64,12 +64,13 @@
 
 课堂版压缩包已经包含学生端 Harness、锁定版本的 Node.js 运行时、课堂插件、教师服务和 Windows 启动程序。教师端和学生端都可以从图形界面启动，课堂使用时不需要安装 Node.js 或执行命令行脚本。
 
-再次下载课堂版请使用 [GitHub Releases](https://github.com/tuocheng2/harness-classroom/releases)。
+再次下载课堂版请使用 [GitHub Releases](https://github.com/AteacherLi/harness-classroom/releases)。
 
 ## 版本更新
 
 | 版本 | 更新内容 |
 | --- | --- |
+| 1.0.2 · 2026-12-17 | 更新 GitHub 账号地址，修正解压目录中的教师服务端口冲突和学生包长路径生成问题。 |
 | 1.0.1 · 2026-12-17 | 更新至 DeepSeek Harness 0.3.0-rc.3，完善作品审核与 EXE 导出流程，优化学生端课堂截图和 Windows 一键安装包。 |
 | 1.0.0 · 2026-12-16 | 发布教师控制台、学生课堂面板、用量管理和作品提交流程。 |
 
